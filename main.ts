@@ -149,7 +149,13 @@ await runBars({
       if (hist.length < 8) continue;
       const close = hist[hist.length - 1]!;
       const prev = hist[hist.length - 2]!;
-      const peak24 = Math.max(...hist.slice(-24));
+      // Data sanity: a zero/negative close is a feed glitch, never a dip.
+      if (!(close > 0) || !(prev > 0)) continue;
+      let peak24 = 0;
+      for (let i = Math.max(0, hist.length - 24); i < hist.length; i++) {
+        if (hist[i]! > peak24) peak24 = hist[i]!;
+      }
+      if (!(peak24 > 0)) continue;
       const dip = 1 - close / peak24;
       const bounce = prev > 0 ? close / prev - 1 : 0;
       const mom6 = hist.length > 6 ? close / hist[hist.length - 7]! - 1 : 0;
